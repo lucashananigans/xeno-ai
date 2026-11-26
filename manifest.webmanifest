@@ -1,6 +1,6 @@
 {
-  "name": "Pocket AI",
-  "short_name": "Pocket AI",
+  "name": "XENO AI",
+  "short_name": "XENO AI",
   "description": "A private AI chat that runs entirely on your device. No server, no API key, works offline.",
   "start_url": "./",
   "scope": "./",
