@@ -1,10 +1,10 @@
-// Pocket AI service worker.
+// XENO AI service worker.
 // - Same-origin files (HTML/JS/CSS/icons): NETWORK-FIRST, bypassing the HTTP cache (GitHub Pages sends
 //   max-age=600, which could mix an old index.html with new JS). Falls back to the cache when offline.
 // - The pinned WebLLM library: cache-first (its URL is versioned, so it never goes stale).
 // - Model weights: not touched here (WebLLM caches them itself).
-const VERSION = 'pocketai-v1.5.0';
-const BUILD = '1.5.0';
+const VERSION = 'pocketai-v1.5.1';
+const BUILD = '1.5.1';
 const q = '?v=' + BUILD;
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css' + q,
@@ -38,7 +38,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
     // Python Trail is a separate app under this Pages site. Do not intercept
-    // it, and never fall back to Pocket AI's index.html for that path.
+    // it, and never fall back to XENO AI's index.html for that path.
     if (url.pathname.indexOf('/python-trail/') !== -1) return;
     e.respondWith((async () => {
       try {
