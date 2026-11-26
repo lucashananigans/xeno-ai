@@ -1,12 +1,12 @@
-import { db } from './db.js?v=1.5.0';
-import { MODELS, DEFAULT_MODEL, byKey } from './models.js?v=1.5.0';
-import { renderMarkdown, esc } from './markdown.js?v=1.5.0';
-import { webSearch, shouldAutoSearch, resultsToPrompt } from './search.js?v=1.5.0';
-import { parseRemember, parseForget, extractMemories } from './memory.js?v=1.5.0';
-import { SeasonFX, SEASONS, seasonForDate } from './seasons.js?v=1.5.0';
-import { getStorage, modelSizes, chatsSizeMB, ramInfo, fitCheck, fmt } from './device.js?v=1.5.0';
+import { db } from './db.js?v=1.5.1';
+import { MODELS, DEFAULT_MODEL, byKey } from './models.js?v=1.5.1';
+import { renderMarkdown, esc } from './markdown.js?v=1.5.1';
+import { webSearch, shouldAutoSearch, resultsToPrompt } from './search.js?v=1.5.1';
+import { parseRemember, parseForget, extractMemories } from './memory.js?v=1.5.1';
+import { SeasonFX, SEASONS, seasonForDate } from './seasons.js?v=1.5.1';
+import { getStorage, modelSizes, chatsSizeMB, ramInfo, fitCheck, fmt } from './device.js?v=1.5.1';
 
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.5.1';
 const WEBLLM_URL = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/lib/index.js';
 const CTX_TOKENS = 4096;
 
@@ -19,7 +19,7 @@ const isMobile = matchMedia('(max-width: 820px)').matches;
 /* ---------------- Personas ---------------- */
 const BUILTIN_PERSONAS = [
   { id: 'assistant', emoji: '✨', name: 'Assistant', builtin: true,
-    prompt: "You are Pocket AI, a helpful, friendly assistant that runs privately on the user's own device. Give clear, accurate, concise answers. Use Markdown (lists, bold, code blocks) when it helps. If you are not sure about something, say so instead of guessing." },
+    prompt: "You are XENO AI, a helpful, friendly assistant that runs privately on the user's own device. Give clear, accurate, concise answers. Use Markdown (lists, bold, code blocks) when it helps. If you are not sure about something, say so instead of guessing." },
   { id: 'homework', emoji: '📚', name: 'Homework Helper', builtin: true,
     prompt: 'You are a patient tutor for a high school student. Explain concepts step by step in simple words, use short examples, and check understanding. Help the student learn and think through problems rather than just handing over finished essays.' },
   { id: 'coder', emoji: '💻', name: 'Coder', builtin: true,
@@ -68,7 +68,7 @@ const EMOJIS = ['✨', '🤖', '🧠', '🦊', '🐱', '🐼', '👾', '🚀', '
 const TIPS = [
   'Say "remember that …" and I\'ll keep it in mind in every chat.',
   'Tap 🌐 next to the message box to search the web for one message.',
-  'Add Pocket AI to your Home Screen: Share → Add to Home Screen. It works offline too.',
+  'Add XENO AI to your Home Screen: Share → Add to Home Screen. It works offline too.',
   'Llama 3.2 1B is the best model for iPhone. On a Mac, try Llama 3.2 3B.',
   'Make your own persona in 🎭 Personas, like a gym coach or a debate partner.',
   'Press Esc to stop a reply, Ctrl/⌘+K to search chats.',
@@ -82,7 +82,7 @@ const defaults = {
   theme: 'system', customInstr: '', temperature: 0.7, maxTokens: 1024,
   sendEnter: !isMobile, showStats: true, model: DEFAULT_MODEL,
   personaId: 'assistant', personas: [], sidebarCollapsed: false,
-  userName: '', aboutMe: '', assistantName: 'Pocket AI', assistantEmoji: '✨',
+  userName: '', aboutMe: '', assistantName: 'XENO AI', assistantEmoji: '✨',
   autoMemory: true, memories: [], searchMode: 'auto', tavilyKey: '',
   season: 'auto', seasonColors: true, seasonV1: true,
   accent: '#7c5cff', wallpaper: 'seasonal', wallDim: 0.45, chatWidth: 'normal',
@@ -108,8 +108,8 @@ if (!settings.seasonV1) { if (settings.wallpaper === 'none') settings.wallpaper 
 // make sure newly added widgets appear for older saved settings
 settings.widgets = [...settings.widgets.filter(w => WIDGETS[w.id]), ...DEFAULT_WIDGETS.filter(d => !settings.widgets.find(w => w.id === d.id))];
 const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { toast('Couldn\'t save settings (storage full?)'); } };
-const asstName = () => (settings.assistantName || '').trim() || 'Pocket AI';
-const allPersonas = () => [{ ...BUILTIN_PERSONAS[0], name: asstName(), emoji: settings.assistantEmoji || '✨', prompt: BUILTIN_PERSONAS[0].prompt.replace('You are Pocket AI', `You are ${asstName()}`) }, ...BUILTIN_PERSONAS.slice(1), ...(settings.personas || [])];
+const asstName = () => (settings.assistantName || '').trim() || 'XENO AI';
+const allPersonas = () => [{ ...BUILTIN_PERSONAS[0], name: asstName(), emoji: settings.assistantEmoji || '✨', prompt: BUILTIN_PERSONAS[0].prompt.replace('You are XENO AI', `You are ${asstName()}`) }, ...BUILTIN_PERSONAS.slice(1), ...(settings.personas || [])];
 const personaById = (id) => allPersonas().find(p => p.id === id) || allPersonas()[0];
 
 /* ---------------- State ---------------- */
@@ -246,7 +246,7 @@ function showGpuBanner() {
   b.classList.toggle('compact', compact);
   b.innerHTML = compact
     ? `<b>⚠️ AI can't run in this browser (needs WebGPU). Tap for help.</b>`
-    : `<button class="banner-x" aria-label="Collapse">✕</button><b>⚠️ This browser can't run the AI (needs WebGPU)</b>Pocket AI runs the model on your device's graphics chip using WebGPU, which isn't available here${gpu.reason === 'noadapter' ? ' (no compatible GPU adapter found)' : ''}. You can still read your saved chats.${howTo}`;
+    : `<button class="banner-x" aria-label="Collapse">✕</button><b>⚠️ This browser can't run the AI (needs WebGPU)</b>XENO AI runs the model on your device's graphics chip using WebGPU, which isn't available here${gpu.reason === 'noadapter' ? ' (no compatible GPU adapter found)' : ''}. You can still read your saved chats.${howTo}`;
   b.onclick = (e) => {
     if (compact) { sessionStorage.removeItem('pocketai.gpuBannerCompact'); showGpuBanner(); }
     else if (e.target.closest('.banner-x')) { sessionStorage.setItem('pocketai.gpuBannerCompact', '1'); showGpuBanner(); }
@@ -320,7 +320,7 @@ async function ensureEngine(key = settings.model) {
     };
     const chatOpts = { context_window_size: CTX_TOKENS };
     if (!engine) {
-      worker = new Worker(new URL('./worker.js?v=1.5.0', import.meta.url), { type: 'module' });
+      worker = new Worker(new URL('./worker.js?v=1.5.1', import.meta.url), { type: 'module' });
       engine = await lib.CreateWebWorkerMLCEngine(worker, id, { initProgressCallback: cb }, chatOpts);
     } else {
       engine.setInitProgressCallback(cb);
@@ -449,13 +449,13 @@ async function renameChat(id) {
   const v = await promptBox('Rename chat', c.title);
   if (v == null || !v.trim()) return;
   c.title = v.trim().slice(0, 80);
-  if (current && current.id === id) { current.title = c.title; await saveCurrent(); document.title = `${c.title} · Pocket AI`; }
+  if (current && current.id === id) { current.title = c.title; await saveCurrent(); document.title = `${c.title} · XENO AI`; }
   else { const { saved, ...rest } = c; await db.put(rest); renderList(); }
 }
 function chatToMarkdown(c) {
   const p = personaById(c.personaId);
   let md = `# ${c.title}\n\n_Persona: ${p.emoji} ${p.name} · ${new Date(c.createdAt).toLocaleString()}_\n\n`;
-  for (const m of c.messages) md += `**${m.role === 'user' ? 'You' : 'Pocket AI'}:**\n\n${m.content}\n\n---\n\n`;
+  for (const m of c.messages) md += `**${m.role === 'user' ? 'You' : 'XENO AI'}:**\n\n${m.content}\n\n---\n\n`;
   return md;
 }
 
@@ -552,7 +552,7 @@ function renderChat() {
   if (current) current.messages.forEach((m, i) => box.appendChild(messageEl(m, i)));
   if (empty.hidden) scrollBottom(true); else box.scrollTop = 0;
   updateSaveBtn();
-  document.title = current && current.messages.length ? `${current.title} · Pocket AI` : 'Pocket AI';
+  document.title = current && current.messages.length ? `${current.title} · XENO AI` : 'XENO AI';
 }
 function updatePersonaChip() {
   const p = personaById(current ? current.personaId : settings.personaId);
@@ -1053,7 +1053,7 @@ function fillSettings() {
   $('#showStats').checked = settings.showStats;
   $('#appVersion').textContent = 'v' + APP_VERSION;
   // me
-  $('#userName').value = settings.userName; $('#asstName').value = settings.assistantName === 'Pocket AI' ? '' : settings.assistantName;
+  $('#userName').value = settings.userName; $('#asstName').value = settings.assistantName === 'XENO AI' ? '' : settings.assistantName;
   $('#aboutMe').value = settings.aboutMe; $('#autoMemory').checked = settings.autoMemory;
   renderEmojiPick(); renderMemories();
   // search
@@ -1158,7 +1158,7 @@ function bind() {
   $('#setTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
   // you & memory
   $('#userName').addEventListener('input', (e) => { settings.userName = e.target.value; saveSettings(); refreshHomeIfVisible(); });
-  $('#asstName').addEventListener('input', (e) => { settings.assistantName = e.target.value.trim() || 'Pocket AI'; saveSettings(); applyLook(); updatePersonaChip(); refreshHomeIfVisible(); });
+  $('#asstName').addEventListener('input', (e) => { settings.assistantName = e.target.value.trim() || 'XENO AI'; saveSettings(); applyLook(); updatePersonaChip(); refreshHomeIfVisible(); });
   $('#aboutMe').addEventListener('input', (e) => { settings.aboutMe = e.target.value; saveSettings(); });
   $('#autoMemory').addEventListener('change', (e) => { settings.autoMemory = e.target.checked; saveSettings(); });
   $('#emojiPick').addEventListener('click', (e) => { const b = e.target.closest('[data-emoji]'); if (!b) return; settings.assistantEmoji = b.dataset.emoji; saveSettings(); renderEmojiPick(); applyLook(); updatePersonaChip(); renderChat(); renderList(); });
@@ -1293,11 +1293,11 @@ function bind() {
   $('#showStats').addEventListener('change', (e) => { settings.showStats = e.target.checked; saveSettings(); renderChat(); });
   $('#exportAll').onclick = async () => {
     const all = await db.all();
-    download(`pocket-ai-chats-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'pocket-ai', version: 1, exportedAt: new Date().toISOString(), chats: all, personas: settings.personas, memories: settings.memories }, null, 2), 'application/json');
+    download(`xeno-ai-chats-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'pocket-ai', version: 1, exportedAt: new Date().toISOString(), chats: all, personas: settings.personas, memories: settings.memories }, null, 2), 'application/json');
   };
   $('#exportMd').onclick = async () => {
     const all = await db.all();
-    download(`pocket-ai-chats-${new Date().toISOString().slice(0, 10)}.md`, all.map(chatToMarkdown).join('\n\n'), 'text/markdown');
+    download(`xeno-ai-chats-${new Date().toISOString().slice(0, 10)}.md`, all.map(chatToMarkdown).join('\n\n'), 'text/markdown');
   };
   $('#importBtn').onclick = () => $('#importFile').click();
   $('#importFile').addEventListener('change', async (e) => {
@@ -1318,7 +1318,7 @@ function bind() {
       saveSettings();
       chats = await db.all(); renderList();
       toast(`Imported ${n} chat${n === 1 ? '' : 's'}`);
-    } catch { toast('That file isn\'t a valid Pocket AI export'); }
+    } catch { toast('That file isn\'t a valid XENO AI export'); }
     e.target.value = '';
   });
   $('#deleteAll').onclick = async () => {
@@ -1378,7 +1378,7 @@ function registerSW() {
     reg.addEventListener('updatefound', () => {
       const nw = reg.installing;
       nw && nw.addEventListener('statechange', () => {
-        if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('Pocket AI updated. Reopen the app to get the new version.', 4000);
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('XENO AI updated. Reopen the app to get the new version.', 4000);
       });
     });
   }).catch(() => {});
@@ -1423,7 +1423,7 @@ async function selfHeal(reason) {
     return;
   }
   if (window.__pocketaiFatal) window.__pocketaiFatal(reason);
-  else document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99999;background:#0f1117;color:#e8eaf0;display:grid;place-items:center;padding:24px;text-align:center;font:16px/1.5 -apple-system,sans-serif"><div><h2>Pocket AI needs a refresh</h2><p>Close the app completely and open it again. Your saved chats are safe.</p></div></div>`);
+  else document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:99999;background:#0f1117;color:#e8eaf0;display:grid;place-items:center;padding:24px;text-align:center;font:16px/1.5 -apple-system,sans-serif"><div><h2>XENO AI needs a refresh</h2><p>Close the app completely and open it again. Your saved chats are safe.</p></div></div>`);
 }
 (async () => {
   const missing = REQUIRED_IDS.filter(id => !document.getElementById(id));
